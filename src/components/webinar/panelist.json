@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_webinar_panelists",
+  "info": {
+    "displayName": "panelist",
+    "icon": "user"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "email"
+    },
+    "title": {
+      "type": "string"
+    },
+    "organization": {
+      "type": "string"
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "bio": {
+      "type": "text"
+    },
+    "show_on_site": {
+      "type": "boolean"
+    }
+  },
+  "config": {}
+}

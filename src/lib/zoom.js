@@ -59,12 +59,16 @@ async function disableZoomEmails(webinarId) {
   const settings = {
     registrants_confirmation_email: false,
     registrants_email_notification: false,
+        panelists_invitation_email_notification: false, // Brain envía la invitación a panelistas
     allow_multiple_devices: false, // cada inscrito entra desde un solo dispositivo
   };
   await request(`/webinars/${webinarId}`, { method: 'PATCH', body: { settings } });
   const w = await request(`/webinars/${webinarId}`);
   if (w.settings?.registrants_confirmation_email || w.settings?.registrants_email_notification) {
     throw new Error('[zoom] No se pudieron desactivar los correos de Zoom para este webinar');
+  }
+  if (w.settings?.panelists_invitation_email_notification) {
+    throw new Error('[zoom] No se pudo desactivar la invitación de Zoom a panelistas');
   }
   if (w.settings?.allow_multiple_devices) {
     throw new Error('[zoom] No se pudo limitar el ingreso a un solo dispositivo en este webinar');
@@ -134,6 +138,24 @@ async function setRegistrantStatus(webinarId, { registrantId, email }, action) {
   });
 }
 
+// --- Panelistas ---
+
+async function listPanelists(webinarId) {
+  const data = await request(`/webinars/${webinarId}/panelists`);
+  return data?.panelists || []; // [{ id, name, email, join_url }]
+}
+
+async function addPanelists(webinarId, panelists) {
+  await request(`/webinars/${webinarId}/panelists`, {
+    method: 'POST',
+    body: { panelists: panelists.map(({ name, email }) => ({ name, email })) },
+  });
+}
+
+async function removePanelist(webinarId, panelistId) {
+  await request(`/webinars/${webinarId}/panelists/${panelistId}`, { method: 'DELETE' });
+}
+
 // --- Reportes ---
 
 // Participantes de la última sesión de un webinar (disponible unos minutos después de terminar)
@@ -168,6 +190,9 @@ module.exports = {
   createWebinar,
   updateWebinar,
   cancelWebinar,
+  listPanelists,
+  addPanelists,
+  removePanelist,
   addRegistrant,
   setRegistrantStatus,
   sdkSignature,

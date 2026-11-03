@@ -205,6 +205,11 @@
       "relation": "manyToMany",
       "target": "api::committee.committee",
       "mappedBy": "webinars"
+    },
+    "panelists": {
+      "type": "component",
+      "component": "webinar.panelist",
+      "repeatable": true
     }
   }
 }

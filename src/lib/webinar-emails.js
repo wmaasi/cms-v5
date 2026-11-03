@@ -177,10 +177,54 @@ async function sendScheduleChanged(webinar) {
   );
 }
 
+// --- Correos a panelistas (con su enlace personal de Zoom) ---
+
+async function sendToPanelists(webinar, panelists, build) {
+  for (const p of panelists) {
+    if (!p.email) continue;
+    await send({ to: p.email, webinar, ...build(p) }).catch((err) =>
+      strapi.log.error(`[webinar-emails] Panelista ${p.email}: ${err.message}`),
+    );
+  }
+}
+
+async function sendPanelistInvitations(webinar, panelists) {
+  await sendToPanelists(webinar, panelists, (p) => ({
+    subject: `Invitación como panelista: ${webinar.title}`,
+    heading: 'Te invitamos como panelista',
+    message: `Hola ${p.name || ''}, gracias por participar como panelista en este webinar. Te recomendamos conectarte 15 minutos antes del inicio para probar tu audio, video y pantalla compartida. Usa el botón para entrar con la aplicación de Zoom; el enlace es personal, por favor no lo compartas. Adjuntamos el evento para tu calendario.`,
+    buttonText: 'Entrar como panelista',
+    buttonUrl: p.join_url,
+    withIcs: true,
+  }));
+}
+
+async function sendPanelistsScheduleChanged(webinar, panelists) {
+  await sendToPanelists(webinar, panelists, (p) => ({
+    subject: `Cambio de horario: ${webinar.title}`,
+    heading: 'Cambió la fecha u hora del webinar',
+    message: `Hola ${p.name || ''}, el webinar en el que participas como panelista tiene una nueva fecha u hora. Tu enlace de panelista sigue siendo el mismo. Adjuntamos el evento actualizado.`,
+    buttonText: 'Entrar como panelista',
+    buttonUrl: p.join_url,
+    withIcs: true,
+  }));
+}
+
+async function sendPanelistsEventCancelled(webinar, panelists) {
+  await sendToPanelists(webinar, panelists, (p) => ({
+    subject: `Webinar cancelado: ${webinar.title}`,
+    heading: 'El webinar fue cancelado',
+    message: `Hola ${p.name || ''}, te informamos que este webinar, en el que participarías como panelista, fue cancelado. Gracias por tu disposición.`,
+  }));
+}
+
 module.exports = {
   sendRegistrationConfirmed,
   sendRegistrationCancelled,
   sendReminder,
   sendEventCancelled,
   sendScheduleChanged,
+  sendPanelistInvitations,
+  sendPanelistsScheduleChanged,
+  sendPanelistsEventCancelled,
 };

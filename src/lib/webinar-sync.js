@@ -33,10 +33,40 @@ function localParts(date) {
 }
 
 const toZoomTime = (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z');
+const normEmail = (e) => (e || '').trim().toLowerCase();
 
+// Deja en Zoom exactamente los panelistas con correo que hay en Strapi.
+// Devuelve los recién agregados (para invitarlos) y todos los vigentes, con su enlace personal.
+async function syncPanelists(webinarId, panelists) {
+  const desired = new Map();
+  for (const p of panelists || []) {
+    const email = normEmail(p.email);
+    if (email) desired.set(email, { name: p.name, email });
+  }
+
+  const current = await zoom.listPanelists(webinarId);
+  const currentEmails = new Set(current.map((p) => normEmail(p.email)));
+
+  for (const p of current) {
+    if (!desired.has(normEmail(p.email))) await zoom.removePanelist(webinarId, p.id);
+  }
+  const toAdd = [...desired.values()].filter((p) => !currentEmails.has(p.email));
+  if (toAdd.length) await zoom.addPanelists(webinarId, toAdd);
+
+  const after = toAdd.length ? await zoom.listPanelists(webinarId) : current;
+  const added = new Set(toAdd.map((p) => p.email));
+  const valid = after.filter((p) => desired.has(normEmail(p.email)));
+  return {
+    added: valid.filter((p) => added.has(normEmail(p.email))),
+    existing: valid.filter((p) => !added.has(normEmail(p.email))),
+  };
+}
+
+// Se ejecuta antes de publicar. Devuelve una función con los correos a enviar
+// cuando la publicación termine bien (o null si no hay nada que enviar).
 async function syncBeforePublish(documentId) {
-  const draft = await strapi.documents(UID).findOne({ documentId, status: 'draft' });
-  if (!draft || draft.provider !== 'zoom') return; // los webinars externos no se tocan
+  const draft = await strapi.documents(UID).findOne({ documentId, status: 'draft', populate: { panelists: true } });
+  if (!draft || draft.provider !== 'zoom') return null; // los webinars externos no se tocan
 
   const published = await strapi.documents(UID).findOne({ documentId, status: 'published' });
 
@@ -57,9 +87,9 @@ async function syncBeforePublish(documentId) {
     durationMinutes: draft.duration_minutes,
   };
 
-  let afterPublish = null; // correos que se envían cuando la publicación terminó bien
-
   const data = {};
+  const actions = []; // correos que se envían después de publicar
+  const webinarForEmail = () => ({ ...draft, ...data });
 
   try {
     if (draft.event_status === 'cancelled') {
@@ -69,21 +99,29 @@ async function syncBeforePublish(documentId) {
         } catch (err) {
           if (err.status !== 404) throw err; // si ya no existe en Zoom, se da por cancelado
         }
-        afterPublish = () => emails.sendEventCancelled({ ...draft, ...data });
+        const panelists = (draft.panelists || []).filter((p) => p.email);
+        actions.push(() => emails.sendEventCancelled(webinarForEmail()));
+        actions.push(() => emails.sendPanelistsEventCancelled(webinarForEmail(), panelists));
       }
     } else if (!draft.zoom_webinar_id) {
       const created = await zoom.createWebinar(zoomData);
       data.zoom_webinar_id = created.id;
       data.zoom_passcode = created.password;
+      const { added } = await syncPanelists(created.id, draft.panelists);
+      if (added.length) actions.push(() => emails.sendPanelistInvitations(webinarForEmail(), added));
     } else {
       await zoom.updateWebinar(draft.zoom_webinar_id, zoomData);
+      const { added, existing } = await syncPanelists(draft.zoom_webinar_id, draft.panelists);
+      if (added.length) actions.push(() => emails.sendPanelistInvitations(webinarForEmail(), added));
+
       const previousStart = published?.start_datetime ? new Date(published.start_datetime).getTime() : null;
       if (previousStart && previousStart !== start.getTime()) {
-        afterPublish = () => emails.sendScheduleChanged({ ...draft, ...data });
+        actions.push(() => emails.sendScheduleChanged(webinarForEmail()));
+        if (existing.length) actions.push(() => emails.sendPanelistsScheduleChanged(webinarForEmail(), existing));
       }
     }
   } catch (err) {
-    strapi.log.error('[webinar-sync]', err.body || err);
+    strapi.log.error(`[webinar-sync] ${err.message} ${JSON.stringify(err.body || {})}`);
     await strapi.documents(UID).update({
       documentId,
       data: { zoom_sync_status: 'error', zoom_sync_error: String(err.message).slice(0, 2000) },
@@ -103,7 +141,13 @@ async function syncBeforePublish(documentId) {
 
   // Se guarda en el borrador; la publicación que sigue lo lleva a la versión publicada
   await strapi.documents(UID).update({ documentId, data });
-  return afterPublish;
+
+  if (!actions.length) return null;
+  return async () => {
+    for (const action of actions) {
+      await action().catch((err) => strapi.log.error(`[webinar-emails] ${err.message}`));
+    }
+  };
 }
 
 module.exports = { syncBeforePublish };

@@ -2367,6 +2367,7 @@ export interface ApiWebinarWebinar extends Struct.CollectionTypeSchema {
       false
     >;
     organizer: Schema.Attribute.String;
+    panelists: Schema.Attribute.Component<'webinar.panelist', true>;
     price: Schema.Attribute.Decimal;
     provider: Schema.Attribute.Enumeration<['external', 'zoom']> &
       Schema.Attribute.DefaultTo<'external'>;
