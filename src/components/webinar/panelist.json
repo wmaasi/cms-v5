@@ -10,7 +10,8 @@
       "type": "string"
     },
     "email": {
-      "type": "email"
+      "type": "email",
+      "private": true
     },
     "title": {
       "type": "string"

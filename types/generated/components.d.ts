@@ -113,7 +113,7 @@ export interface WebinarPanelist extends Struct.ComponentSchema {
   };
   attributes: {
     bio: Schema.Attribute.Text;
-    email: Schema.Attribute.Email;
+    email: Schema.Attribute.Email & Schema.Attribute.Private;
     name: Schema.Attribute.String;
     organization: Schema.Attribute.String;
     photo: Schema.Attribute.Media<'images'>;
