@@ -105,6 +105,23 @@ export interface SharedSlider extends Struct.ComponentSchema {
   };
 }
 
+export interface WebinarPanelist extends Struct.ComponentSchema {
+  collectionName: 'components_webinar_panelists';
+  info: {
+    displayName: 'panelist';
+    icon: 'user';
+  };
+  attributes: {
+    bio: Schema.Attribute.Text;
+    email: Schema.Attribute.Email;
+    name: Schema.Attribute.String;
+    organization: Schema.Attribute.String;
+    photo: Schema.Attribute.Media<'images'>;
+    show_on_site: Schema.Attribute.Boolean;
+    title: Schema.Attribute.String;
+  };
+}
+
 declare module '@strapi/strapi' {
   export module Public {
     export interface ComponentSchemas {
@@ -116,6 +133,7 @@ declare module '@strapi/strapi' {
       'shared.quote': SharedQuote;
       'shared.rich-text': SharedRichText;
       'shared.slider': SharedSlider;
+      'webinar.panelist': WebinarPanelist;
     }
   }
 }
