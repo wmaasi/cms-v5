@@ -36,5 +36,23 @@ module.exports = {
       handler: 'webinar-registration.runJobs',
       config: { auth: false, policies: [], middlewares: [] },
     },
+    {
+      method: 'GET',
+      path: '/webinar-recordings/pending',
+      handler: 'webinar-registration.recordingsPending',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
+    {
+      method: 'POST',
+      path: '/webinar-recordings/complete',
+      handler: 'webinar-registration.recordingComplete',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
+    {
+      method: 'GET',
+      path: '/webinars/:documentId/recording',
+      handler: 'webinar-registration.recordingLinks',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
   ],
 };

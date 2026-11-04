@@ -5,6 +5,7 @@ const { errors } = require('@strapi/utils');
 const zoom = require('../../../lib/zoom');
 const emails = require('../../../lib/webinar-emails');
 const attendance = require('../../../lib/webinar-attendance');
+const recordings = require('../../../lib/webinar-recordings');
 
 const REG = 'api::webinar-registration.webinar-registration';
 const WEBINAR = 'api::webinar.webinar';
@@ -13,6 +14,11 @@ const USER = 'api::brain-user.brain-user';
 const JOIN_BEFORE_MIN = 30; // la sala abre 30 min antes
 const JOIN_AFTER_MIN = 30;  // y cierra 30 min después del final programado
 const PENDING_STALE_MS = 2 * 60_000; // una inscripción "pending" de más de 2 min se considera abandonada
+
+const checkCronSecret = (ctx) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || ctx.get('X-Cron-Secret') !== secret) throw new errors.UnauthorizedError('No autorizado');
+};
 
 const ACTIVE = ['registered', 'attended'];
 
@@ -321,4 +327,26 @@ module.exports = factories.createCoreController(REG, () => ({
     const asistencia = await attendance.reconcileDue();
     ctx.body = { recordatorios: summary, asistencia };
   },
+
+
+  // --- Grabaciones ---
+
+  // Para el job de Cloud Run: webinars terminados sin grabación copiada
+  async recordingsPending(ctx) {
+    checkCronSecret(ctx);
+    ctx.body = await recordings.listPending();
+  },
+
+  // Para el job de Cloud Run: avisa la ruta del video copiado
+  async recordingComplete(ctx) {
+    checkCronSecret(ctx);
+    const { documentId, recordingPath } = ctx.request.body || {};
+    ctx.body = { updated: await recordings.markComplete(documentId, recordingPath) };
+  },
+
+  // Pública: enlaces temporales para ver la grabación
+  async recordingLinks(ctx) {
+    ctx.body = await recordings.getRecordingLinks(ctx.params.documentId);
+  },
+
 }));
