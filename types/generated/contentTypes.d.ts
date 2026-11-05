@@ -2372,7 +2372,7 @@ export interface ApiWebinarWebinar extends Struct.CollectionTypeSchema {
     provider: Schema.Attribute.Enumeration<['external', 'zoom']> &
       Schema.Attribute.DefaultTo<'external'>;
     publishedAt: Schema.Attribute.DateTime;
-    recording_path: Schema.Attribute.String & Schema.Attribute.Private;
+    recording_path: Schema.Attribute.String;
     recording_status: Schema.Attribute.Enumeration<
       ['none', 'processing', 'available']
     > &

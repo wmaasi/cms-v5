@@ -197,8 +197,7 @@
       "private": true
     },
     "recording_path": {
-      "type": "string",
-      "private": true
+      "type": "string"
     },
     "committees": {
       "type": "relation",
