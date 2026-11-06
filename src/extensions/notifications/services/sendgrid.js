@@ -65,6 +65,25 @@ function blocksToHtml(blocks = []) {
 const isNonProduction = () =>
   process.env.SECRETS_PROFILE === 'dev' || process.env.NODE_ENV !== 'production';
 
+// Categoría de SendGrid (tipo de correo) según la plantilla usada.
+// Las plantillas compartidas por varios tipos de correo (p. ej. SENDGRID_TEMPLATE_WEBINAR_NOTICE)
+// no van aquí: quien envía debe pasar `category` explícitamente.
+const CATEGORY_BY_TEMPLATE_ENV = {
+  SENDGRID_TEMPLATE_TRADE: 'new_tradeshow',
+  SENDGRID_TEMPLATE_OPPORTUNITY: 'new_opportunity',
+  SENDGRID_TEMPLATE_DOC: 'new_doc',
+  SENDGRID_TEMPLATE_BUYER: 'new_buyer',
+  SENDGRID_TEMPLATE_INTEREST: 'new_interest',
+  SENDGRID_TEMPLATE_STATISTICS: 'new_statistic',
+  SENDGRID_TEMPLATE_WEBINAR: 'new_webinar',
+  SENDGRID_TEMPLATE_IMINTEREST: 'new_IMinterest',
+};
+
+function categoryForTemplate(templateId) {
+  const envKey = Object.keys(CATEGORY_BY_TEMPLATE_ENV).find((k) => process.env[k] === templateId);
+  return envKey ? CATEGORY_BY_TEMPLATE_ENV[envKey] : undefined;
+}
+
 /**
  * Envía un correo usando una Dynamic Template de SendGrid.
  *
@@ -72,10 +91,11 @@ const isNonProduction = () =>
  * @param {string} opts.to - Correo destinatario
  * @param {string} opts.templateId - ID de la plantilla dinámica
  * @param {Object} opts.dynamicData - Datos dinámicos para la plantilla
+ * @param {string} [opts.category] - Categoría de SendGrid; si no se pasa, se deduce de la plantilla
  * @param {Object} [opts.customArgs] - Datos de seguimiento
  * @param {Array}  [opts.attachments] - Adjuntos: [{ content (base64), filename, type, disposition }]
  */
-async function sendDynamicTemplateEmail({ to, templateId, dynamicData, customArgs, attachments }) {
+async function sendDynamicTemplateEmail({ to, templateId, dynamicData, category, customArgs, attachments }) {
   if (!templateId) {
     console.warn('sendDynamicTemplateEmail: templateId no definido');
     return;
@@ -101,6 +121,13 @@ async function sendDynamicTemplateEmail({ to, templateId, dynamicData, customArg
     custom_args: customArgs || {},
   };
   if (Array.isArray(attachments) && attachments.length) msg.attachments = attachments;
+
+  const resolvedCategory = category || categoryForTemplate(templateId);
+  if (resolvedCategory) {
+    msg.categories = [resolvedCategory];
+  } else {
+    console.warn(`📧 Correo sin categoría de SendGrid (templateId ${templateId})`);
+  }
 
   try {
     await sgMail.send(msg);

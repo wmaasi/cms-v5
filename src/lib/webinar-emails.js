@@ -68,11 +68,12 @@ function buildIcs(webinar) {
 
 // --- Envío base ---
 
-async function send({ to, webinar, subject, heading, message, buttonText, buttonUrl, withIcs }) {
+async function send({ to, webinar, category, subject, heading, message, buttonText, buttonUrl, withIcs }) {
   const start = startOf(webinar);
   await sendDynamicTemplateEmail({
     to,
     templateId: templateId(),
+    category,
     dynamicData: {
       subject,
       heading,
@@ -95,6 +96,7 @@ async function sendRegistrationConfirmed(webinar, user) {
   await send({
     to: user.email,
     webinar,
+    category: 'webinar_registration',
     subject: `Inscripción confirmada: ${webinar.title}`,
     heading: '¡Tu inscripción está confirmada!',
     message: `Hola ${firstName(user)}, te esperamos en el webinar. El día del evento, ingresa a Portal Brain con tu usuario y entra a la sala desde la página del webinar. La sala abre 30 minutos antes del inicio. Adjuntamos el evento para que lo agregues a tu calendario.`,
@@ -106,6 +108,7 @@ async function sendRegistrationCancelled(webinar, user) {
   await send({
     to: user.email,
     webinar,
+    category: 'webinar_registration',
     subject: `Inscripción cancelada: ${webinar.title}`,
     heading: 'Cancelaste tu inscripción',
     message: `Hola ${firstName(user)}, tu inscripción a este webinar fue cancelada. Si fue un error, puedes volver a inscribirte desde la página del webinar.`,
@@ -123,6 +126,7 @@ async function sendReminder(webinar, user, kind) {
   await send({
     to: user.email,
     webinar,
+    category: 'webinar_reminder',
     subject: `${r.subject}: ${webinar.title}`,
     heading: r.heading,
     message: kind === '1h'
@@ -157,6 +161,7 @@ async function sendEventCancelled(webinar) {
     send({
       to: user.email,
       webinar,
+      category: 'webinar_update',
       subject: `Webinar cancelado: ${webinar.title}`,
       heading: 'El webinar fue cancelado',
       message: `Hola ${firstName(user)}, lamentamos informarte que este webinar fue cancelado. Te avisaremos de próximos eventos en Portal Brain.`,
@@ -169,6 +174,7 @@ async function sendScheduleChanged(webinar) {
     send({
       to: user.email,
       webinar,
+      category: 'webinar_update',
       subject: `Cambio de horario: ${webinar.title}`,
       heading: 'Cambió la fecha u hora del webinar',
       message: `Hola ${firstName(user)}, el webinar en el que estás inscrito tiene una nueva fecha u hora. Tu inscripción sigue activa. Adjuntamos el evento actualizado para tu calendario.`,
@@ -182,7 +188,7 @@ async function sendScheduleChanged(webinar) {
 async function sendToPanelists(webinar, panelists, build) {
   for (const p of panelists) {
     if (!p.email) continue;
-    await send({ to: p.email, webinar, ...build(p) }).catch((err) =>
+    await send({ to: p.email, webinar, category: 'webinar_panelist', ...build(p) }).catch((err) =>
       strapi.log.error(`[webinar-emails] Panelista ${p.email}: ${err.message}`),
     );
   }
