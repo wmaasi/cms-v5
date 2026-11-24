@@ -130,6 +130,28 @@ async function addRegistrant(webinarId, { email, firstName, lastName }) {
   };
 }
 
+// Busca un inscrito aprobado por correo (no cuenta para el límite de 3 inscripciones diarias).
+// Devuelve el mismo formato que addRegistrant, o null si no está inscrito.
+async function findRegistrant(webinarId, email) {
+  const target = (email || '').trim().toLowerCase();
+  let nextPageToken = '';
+  do {
+    const data = await request(`/webinars/${webinarId}/registrants`, {
+      query: { status: 'approved', page_size: 300, ...(nextPageToken ? { next_page_token: nextPageToken } : {}) },
+    });
+    const r = (data?.registrants || []).find((x) => (x.email || '').toLowerCase() === target);
+    if (r) {
+      return {
+        registrantId: r.id,
+        joinToken: r.join_url ? new URL(r.join_url).searchParams.get('tk') : null,
+        joinUrl: r.join_url,
+      };
+    }
+    nextPageToken = data?.next_page_token || '';
+  } while (nextPageToken);
+  return null;
+}
+
 // action: 'approve' (reactivar) o 'cancel'
 async function setRegistrantStatus(webinarId, { registrantId, email }, action) {
   await request(`/webinars/${webinarId}/registrants/status`, {
@@ -194,6 +216,7 @@ module.exports = {
   addPanelists,
   removePanelist,
   addRegistrant,
+  findRegistrant,
   setRegistrantStatus,
   sdkSignature,
   TIMEZONE,

@@ -162,8 +162,22 @@ async function doEnsureRegistration(webinar, user, source) {
       lastName: user.lastName || '-',
     });
   } catch (err) {
-    await strapi.documents(REG).delete({ documentId: reserved.documentId });
-    throw err;
+    strapi.log.error(
+      `[webinar-registration] addRegistrant falló (webinar ${webinar.zoom_webinar_id}, ${user.email}): ` +
+        `HTTP ${err.status ?? '-'} código ${err.body?.code ?? '-'} — ${err.message}`,
+    );
+    // Límite de Zoom (3 inscripciones diarias por correo): si ya estaba inscrito en Zoom, se recupera esa inscripción
+    if (err.status === 429) {
+      zoomReg = await zoom.findRegistrant(webinar.zoom_webinar_id, user.email).catch((e) => {
+        strapi.log.error(`[webinar-registration] findRegistrant falló: ${e.message}`);
+        return null;
+      });
+      if (zoomReg) strapi.log.info(`[webinar-registration] Inscripción existente en Zoom recuperada para ${user.email}`);
+    }
+    if (!zoomReg) {
+      await strapi.documents(REG).delete({ documentId: reserved.documentId });
+      throw err;
+    }
   }
 
   // 3) Confirmar la reserva con los datos de Zoom
