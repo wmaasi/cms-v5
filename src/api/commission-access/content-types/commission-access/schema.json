@@ -1,11 +1,11 @@
 {
   "kind": "collectionType",
-  "collectionName": "sector_accesses",
+  "collectionName": "commission_accesses",
   "info": {
-    "singularName": "sector-access",
-    "pluralName": "sector-accesses",
-    "displayName": "Acceso por sector",
-    "description": "Sectores que puede ver y editar cada usuario del CMS"
+    "singularName": "commission-access",
+    "pluralName": "commission-accesses",
+    "displayName": "Acceso por comisión",
+    "description": "Comisiones que puede ver y editar cada usuario del CMS"
   },
   "options": {
     "draftAndPublish": false
@@ -17,10 +17,10 @@
       "relation": "oneToOne",
       "target": "admin::user"
     },
-    "sectors": {
+    "commissions": {
       "type": "relation",
       "relation": "manyToMany",
-      "target": "api::sector.sector"
+      "target": "api::commission.commission"
     }
   }
 }

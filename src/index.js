@@ -12,7 +12,7 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
 const { sendDynamicTemplateEmail, blocksToHtml } = require('./extensions/notifications/services/sendgrid');
 const { resolveRecipientsByNotify } = require('./extensions/notifications/services/recipients');
 const { syncBeforePublish } = require('./lib/webinar-sync'); // [Zoom]
-const sectorAccess = require('./lib/sector-access');
+const commissionAccess = require('./lib/commission-access');
 
 console.log('🧪 index.js cargado');
 
@@ -377,12 +377,12 @@ module.exports = {
       return next();
     });
 
-    // 1.6) Acceso por sector: valida sectores al crear/editar (editores de sector)
-    strapi.documents.use(sectorAccess.documentsMiddleware);
+    // 1.6) Acceso por comisión: valida comisiones al crear/editar (editores de comisión)
+    strapi.documents.use(commissionAccess.documentsMiddleware);
 
-    // 1.7) sector-access es interna del CMS: fuera de GraphQL
+    // 1.7) commission-access es interna del CMS: fuera de GraphQL
     if (strapi.plugin('graphql')) {
-      strapi.plugin('graphql').service('extension').shadowCRUD(sectorAccess.SECTOR_ACCESS_UID).disable();
+      strapi.plugin('graphql').service('extension').shadowCRUD(commissionAccess.COMMISSION_ACCESS_UID).disable();
     }
 
     // 2) Document Service Middleware para notificaciones al publicar
@@ -412,7 +412,7 @@ module.exports = {
   async bootstrap({ strapi }) {
     console.log('🧪 bootstrap ejecutado');
 
-    // Condiciones RBAC de acceso por sector
-    await sectorAccess.registerConditions();
+    // Condiciones RBAC de acceso por comisión
+    await commissionAccess.registerConditions();
   },
 };

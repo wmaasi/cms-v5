@@ -1,48 +1,49 @@
 'use strict';
 
 /**
- * Acceso por sector para usuarios del CMS.
+ * Acceso por comisión para usuarios del CMS.
  *
- * Un usuario admin con registro en `sector-access` es "editor de sector":
- *  - Condiciones RBAC limitan lo que ve/edita a sus sectores.
- *  - Un Document Service middleware valida los sectores al crear/editar.
+ * Un usuario admin con registro en `commission-access` es "editor de comisión":
+ *  - Condiciones RBAC limitan lo que ve/edita a sus comisiones.
+ *  - Un Document Service middleware valida las comisiones al crear/editar.
  */
 
 const { errors } = require('@strapi/utils');
 
-const SECTOR_ACCESS_UID = 'api::sector-access.sector-access';
-const SECTOR_UID = 'api::sector.sector';
+const COMMISSION_ACCESS_UID = 'api::commission-access.commission-access';
+const COMMISSION_UID = 'api::commission.commission';
+const FIELD = 'commissions';
 const SUPER_ADMIN_CODE = 'strapi-super-admin';
 
-// Colecciones con campo `sectors` en las que se aplica la validación al escribir
-const SECTOR_SCOPED_UIDS = ['api::webinar.webinar'];
+// Colecciones con campo `commissions` en las que se aplica la validación al escribir
+const SCOPED_UIDS = ['api::webinar.webinar'];
 
-async function getUserSectorDocumentIds(userId) {
+async function getUserCommissionDocumentIds(userId) {
   if (!userId) return null;
-  const rows = await strapi.db.query(SECTOR_ACCESS_UID).findMany({
+  const rows = await strapi.db.query(COMMISSION_ACCESS_UID).findMany({
     where: { admin_user: { id: userId } },
-    populate: { sectors: { select: ['documentId'] } },
+    populate: { [FIELD]: { select: ['documentId'] } },
   });
-  if (!rows.length) return null; // no es editor de sector
-  return [...new Set(rows.flatMap((r) => (r.sectors || []).map((s) => s.documentId)))];
+  if (!rows.length) return null; // no es editor de comisión
+  return [...new Set(rows.flatMap((r) => (r[FIELD] || []).map((c) => c.documentId)))];
 }
 
 // ─── Condiciones RBAC ────────────────────────────────────
 const conditions = [
   {
-    displayName: 'Pertenece a mis sectores',
-    name: 'belongs-to-my-sectors',
+    displayName: 'Pertenece a mis comisiones',
+    name: 'belongs-to-my-commissions',
     async handler(user) {
-      const ids = await getUserSectorDocumentIds(user?.id);
+      const ids = await getUserCommissionDocumentIds(user?.id);
       if (!ids?.length) return false;
-      return { 'sectors.documentId': { $in: ids } };
+      return { [`${FIELD}.documentId`]: { $in: ids } };
     },
   },
   {
-    displayName: 'Es uno de mis sectores',
-    name: 'is-my-sector',
+    displayName: 'Es una de mis comisiones',
+    name: 'is-my-commission',
     async handler(user) {
-      const ids = await getUserSectorDocumentIds(user?.id);
+      const ids = await getUserCommissionDocumentIds(user?.id);
       if (!ids?.length) return false;
       return { documentId: { $in: ids } };
     },
@@ -72,7 +73,7 @@ async function toDocumentIds(items) {
     else if (item.id !== undefined) ids.push(Number(item.id));
   }
   if (ids.length) {
-    const rows = await strapi.db.query(SECTOR_UID).findMany({
+    const rows = await strapi.db.query(COMMISSION_UID).findMany({
       where: { id: { $in: ids } },
       select: ['documentId'],
     });
@@ -81,7 +82,7 @@ async function toDocumentIds(items) {
   return docIds;
 }
 
-async function resolveFinalSectors(input, current) {
+async function resolveFinal(input, current) {
   if (input === null) return [];
   if (Array.isArray(input)) return toDocumentIds(input);
   if (input.set !== undefined) return toDocumentIds(input.set);
@@ -92,25 +93,25 @@ async function resolveFinalSectors(input, current) {
   return [...result];
 }
 
-async function validateSectors(context, mine) {
+async function validateCommissions(context, mine) {
   const { action, contentType, params } = context;
   const data = params?.data || {};
   const mineSet = new Set(mine);
 
   let current = [];
   if (action === 'update') {
-    if (!('sectors' in data)) return; // no se tocan los sectores
+    if (!(FIELD in data)) return; // no se tocan las comisiones
     const doc = await strapi.documents(contentType.uid).findOne({
       documentId: params.documentId,
-      populate: { sectors: { fields: ['documentId'] } },
+      populate: { [FIELD]: { fields: ['documentId'] } },
     });
-    current = (doc?.sectors || []).map((s) => s.documentId);
+    current = (doc?.[FIELD] || []).map((c) => c.documentId);
   }
 
-  const final = await resolveFinalSectors(data.sectors, current);
+  const final = await resolveFinal(data[FIELD], current);
 
   if (!final.some((d) => mineSet.has(d))) {
-    throw new errors.ValidationError('El registro debe tener al menos uno de tus sectores.');
+    throw new errors.ValidationError('El registro debe tener al menos una de tus comisiones.');
   }
 
   const foreignBefore = new Set(current.filter((d) => !mineSet.has(d)));
@@ -118,23 +119,23 @@ async function validateSectors(context, mine) {
   const changed =
     foreignBefore.size !== foreignAfter.size || [...foreignAfter].some((d) => !foreignBefore.has(d));
   if (changed) {
-    throw new errors.ValidationError('No puedes agregar ni quitar sectores que no tienes asignados.');
+    throw new errors.ValidationError('No puedes agregar ni quitar comisiones que no tienes asignadas.');
   }
 }
 
 const documentsMiddleware = async (context, next) => {
   if (
     (context.action === 'create' || context.action === 'update') &&
-    SECTOR_SCOPED_UIDS.includes(context.contentType?.uid)
+    SCOPED_UIDS.includes(context.contentType?.uid)
   ) {
     const user = getAdminUser();
     const isSuperAdmin = user?.roles?.some((r) => r.code === SUPER_ADMIN_CODE);
     if (user && !isSuperAdmin) {
-      const mine = await getUserSectorDocumentIds(user.id);
-      if (mine) await validateSectors(context, mine);
+      const mine = await getUserCommissionDocumentIds(user.id);
+      if (mine) await validateCommissions(context, mine);
     }
   }
   return next();
 };
 
-module.exports = { registerConditions, documentsMiddleware, SECTOR_ACCESS_UID };
+module.exports = { registerConditions, documentsMiddleware, COMMISSION_ACCESS_UID };
