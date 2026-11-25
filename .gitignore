@@ -133,3 +133,7 @@ app.yaml
 .env2
 src/extensions/user-permissions/firebase-service-account.json
 .env.backup
+
+# Respaldos locales de .env (no subir a git ni a App Engine)
+.env.*
+!.env.example

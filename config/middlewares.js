@@ -21,4 +21,5 @@ module.exports = [
   'strapi::body',
   'strapi::favicon',
   'strapi::public',
+  'global::filter-relation-sectors',
 ];

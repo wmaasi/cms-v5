@@ -1823,6 +1823,37 @@ export interface ApiResourceResource extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiSectorAccessSectorAccess
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'sector_accesses';
+  info: {
+    description: 'Sectores que puede ver y editar cada usuario del CMS';
+    displayName: 'Acceso por sector';
+    pluralName: 'sector-accesses';
+    singularName: 'sector-access';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    admin_user: Schema.Attribute.Relation<'oneToOne', 'admin::user'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::sector-access.sector-access'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    sectors: Schema.Attribute.Relation<'manyToMany', 'api::sector.sector'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiSectorSector extends Struct.CollectionTypeSchema {
   collectionName: 'sectors';
   info: {
@@ -2989,6 +3020,7 @@ declare module '@strapi/strapi' {
       'api::region.region': ApiRegionRegion;
       'api::regulation.regulation': ApiRegulationRegulation;
       'api::resource.resource': ApiResourceResource;
+      'api::sector-access.sector-access': ApiSectorAccessSectorAccess;
       'api::sector.sector': ApiSectorSector;
       'api::service.service': ApiServiceService;
       'api::statistic.statistic': ApiStatisticStatistic;

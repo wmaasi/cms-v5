@@ -1,0 +1,26 @@
+{
+  "kind": "collectionType",
+  "collectionName": "sector_accesses",
+  "info": {
+    "singularName": "sector-access",
+    "pluralName": "sector-accesses",
+    "displayName": "Acceso por sector",
+    "description": "Sectores que puede ver y editar cada usuario del CMS"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "admin_user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "admin::user"
+    },
+    "sectors": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::sector.sector"
+    }
+  }
+}

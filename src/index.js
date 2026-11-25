@@ -12,6 +12,7 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
 const { sendDynamicTemplateEmail, blocksToHtml } = require('./extensions/notifications/services/sendgrid');
 const { resolveRecipientsByNotify } = require('./extensions/notifications/services/recipients');
 const { syncBeforePublish } = require('./lib/webinar-sync'); // [Zoom]
+const sectorAccess = require('./lib/sector-access');
 
 console.log('🧪 index.js cargado');
 
@@ -376,6 +377,14 @@ module.exports = {
       return next();
     });
 
+    // 1.6) Acceso por sector: valida sectores al crear/editar (editores de sector)
+    strapi.documents.use(sectorAccess.documentsMiddleware);
+
+    // 1.7) sector-access es interna del CMS: fuera de GraphQL
+    if (strapi.plugin('graphql')) {
+      strapi.plugin('graphql').service('extension').shadowCRUD(sectorAccess.SECTOR_ACCESS_UID).disable();
+    }
+
     // 2) Document Service Middleware para notificaciones al publicar
     strapi.documents.use(async (context, next) => {
       const result = await next();
@@ -402,5 +411,8 @@ module.exports = {
 
   async bootstrap({ strapi }) {
     console.log('🧪 bootstrap ejecutado');
+
+    // Condiciones RBAC de acceso por sector
+    await sectorAccess.registerConditions();
   },
 };
