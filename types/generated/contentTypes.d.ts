@@ -901,6 +901,40 @@ export interface ApiCodeCode extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiCommissionAccessCommissionAccess
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'commission_accesses';
+  info: {
+    description: 'Comisiones que puede ver y editar cada usuario del CMS';
+    displayName: 'Acceso por comisi\u00F3n';
+    pluralName: 'commission-accesses';
+    singularName: 'commission-access';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    admin_user: Schema.Attribute.Relation<'oneToOne', 'admin::user'>;
+    commissions: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::commission.commission'
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::commission-access.commission-access'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiCommissionCommission extends Struct.CollectionTypeSchema {
   collectionName: 'commissions';
   info: {
@@ -1051,6 +1085,7 @@ export interface ApiContinentContinent extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    docs: Schema.Attribute.Relation<'manyToMany', 'api::doc.doc'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -1154,6 +1189,10 @@ export interface ApiDocDoc extends Struct.CollectionTypeSchema {
       'api::committee.committee'
     >;
     content: Schema.Attribute.Blocks;
+    continents: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::continent.continent'
+    >;
     countries: Schema.Attribute.Relation<'manyToMany', 'api::country.country'>;
     cover: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
     createdAt: Schema.Attribute.DateTime;
@@ -1186,6 +1225,7 @@ export interface ApiDocDoc extends Struct.CollectionTypeSchema {
     public: Schema.Attribute.Boolean;
     publishedAt: Schema.Attribute.DateTime;
     references: Schema.Attribute.Blocks;
+    regions: Schema.Attribute.Relation<'manyToMany', 'api::region.region'>;
     related_documents: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios',
       true
@@ -1717,6 +1757,7 @@ export interface ApiRegionRegion extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    docs: Schema.Attribute.Relation<'manyToMany', 'api::doc.doc'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -1817,37 +1858,6 @@ export interface ApiResourceResource extends Struct.CollectionTypeSchema {
     slug: Schema.Attribute.UID<'title'>;
     tags: Schema.Attribute.Relation<'manyToMany', 'api::tag.tag'>;
     title: Schema.Attribute.String;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-  };
-}
-
-export interface ApiSectorAccessSectorAccess
-  extends Struct.CollectionTypeSchema {
-  collectionName: 'sector_accesses';
-  info: {
-    description: 'Sectores que puede ver y editar cada usuario del CMS';
-    displayName: 'Acceso por sector';
-    pluralName: 'sector-accesses';
-    singularName: 'sector-access';
-  };
-  options: {
-    draftAndPublish: false;
-  };
-  attributes: {
-    admin_user: Schema.Attribute.Relation<'oneToOne', 'admin::user'>;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::sector-access.sector-access'
-    > &
-      Schema.Attribute.Private;
-    publishedAt: Schema.Attribute.DateTime;
-    sectors: Schema.Attribute.Relation<'manyToMany', 'api::sector.sector'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -3001,6 +3011,7 @@ declare module '@strapi/strapi' {
       'api::buyer.buyer': ApiBuyerBuyer;
       'api::category.category': ApiCategoryCategory;
       'api::code.code': ApiCodeCode;
+      'api::commission-access.commission-access': ApiCommissionAccessCommissionAccess;
       'api::commission.commission': ApiCommissionCommission;
       'api::committee.committee': ApiCommitteeCommittee;
       'api::continent.continent': ApiContinentContinent;
@@ -3020,7 +3031,6 @@ declare module '@strapi/strapi' {
       'api::region.region': ApiRegionRegion;
       'api::regulation.regulation': ApiRegulationRegulation;
       'api::resource.resource': ApiResourceResource;
-      'api::sector-access.sector-access': ApiSectorAccessSectorAccess;
       'api::sector.sector': ApiSectorSector;
       'api::service.service': ApiServiceService;
       'api::statistic.statistic': ApiStatisticStatistic;

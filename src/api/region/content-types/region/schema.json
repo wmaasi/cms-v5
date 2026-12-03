@@ -25,6 +25,12 @@
       "relation": "manyToMany",
       "target": "api::country.country",
       "mappedBy": "regions"
+    },
+    "docs": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::doc.doc",
+      "mappedBy": "regions"
     }
   }
 }

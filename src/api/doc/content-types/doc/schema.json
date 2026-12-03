@@ -169,6 +169,18 @@
       "relation": "manyToMany",
       "target": "api::entity-type.entity-type",
       "inversedBy": "docs"
+    },
+    "continents": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::continent.continent",
+      "mappedBy": "docs"
+    },
+    "regions": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::region.region",
+      "inversedBy": "docs"
     }
   }
 }
