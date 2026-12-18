@@ -13,13 +13,16 @@
   "pluginOptions": {},
   "attributes": {
     "name": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "date_start": {
-      "type": "date"
+      "type": "date",
+      "required": true
     },
     "date_end": {
-      "type": "date"
+      "type": "date",
+      "required": true
     },
     "location": {
       "type": "string"
@@ -31,10 +34,12 @@
       "inversedBy": "tradeshows"
     },
     "city": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "webpage": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "organizers": {
       "type": "string"
@@ -64,11 +69,13 @@
       "type": "enumeration",
       "enum": [
         "Presencial",
-        "Virtual"
+        "Virtual",
+        "Híbrido"
       ]
     },
     "description": {
-      "type": "blocks"
+      "type": "blocks",
+      "required": true
     },
     "activities": {
       "type": "blocks"
@@ -117,7 +124,7 @@
     "cover": {
       "type": "media",
       "multiple": false,
-      "required": false,
+      "required": true,
       "allowedTypes": [
         "images",
         "files",

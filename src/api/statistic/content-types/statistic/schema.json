@@ -13,14 +13,16 @@
   "pluginOptions": {},
   "attributes": {
     "title": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "slug": {
       "type": "uid",
       "targetField": "title"
     },
     "desc": {
-      "type": "blocks"
+      "type": "blocks",
+      "required": true
     },
     "content": {
       "type": "blocks"
@@ -48,7 +50,8 @@
         "bar",
         "line",
         "pie"
-      ]
+      ],
+      "required": true
     },
     "chart_theme": {
       "type": "enumeration",
@@ -61,10 +64,12 @@
     "chart_series": {
       "type": "component",
       "repeatable": true,
-      "component": "chart-serie.chart-serie"
+      "component": "chart-serie.chart-serie",
+      "required": true
     },
     "chartTitle": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "axisTitleX": {
       "type": "string"

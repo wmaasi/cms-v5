@@ -13,7 +13,8 @@
   "pluginOptions": {},
   "attributes": {
     "commercial_name": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "legal_name": {
       "type": "string"
@@ -67,7 +68,8 @@
       "inversedBy": "buyers"
     },
     "description": {
-      "type": "blocks"
+      "type": "blocks",
+      "required": true
     },
     "tags": {
       "type": "relation",
@@ -81,7 +83,7 @@
     "logo": {
       "type": "media",
       "multiple": false,
-      "required": false,
+      "required": true,
       "allowedTypes": [
         "images",
         "files",

@@ -13,7 +13,8 @@
   "pluginOptions": {},
   "attributes": {
     "name": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "docs": {
       "type": "relation",
@@ -26,6 +27,30 @@
       "relation": "oneToMany",
       "target": "api::statistic.statistic",
       "mappedBy": "author"
+    },
+    "email": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "organization": {
+      "type": "string"
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "bio": {
+      "type": "text",
+      "maxLength": 100
+    },
+    "show_on_site": {
+      "type": "boolean",
+      "default": false
     }
   }
 }

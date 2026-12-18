@@ -13,13 +13,18 @@
   "pluginOptions": {},
   "attributes": {
     "title": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "url": {
       "type": "string"
     },
     "date_creation": {
       "type": "date"
+    },
+    "validUntil": {
+      "type": "date",
+      "required": true
     },
     "authors": {
       "type": "relation",
@@ -40,13 +45,15 @@
         "Noticias",
         "Oportunidades País",
         "Reglamento"
-      ]
+      ],
+      "required": true
     },
     "public": {
       "type": "boolean"
     },
     "desc": {
-      "type": "blocks"
+      "type": "blocks",
+      "required": true
     },
     "related_documents": {
       "type": "media",
@@ -86,7 +93,7 @@
     "cover": {
       "type": "media",
       "multiple": false,
-      "required": false,
+      "required": true,
       "allowedTypes": [
         "images",
         "files",

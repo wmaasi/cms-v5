@@ -13,13 +13,16 @@
   "pluginOptions": {},
   "attributes": {
     "title": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "organizer": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "speaker": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "video_url": {
       "type": "string"
@@ -37,7 +40,8 @@
       "type": "time"
     },
     "description": {
-      "type": "blocks"
+      "type": "blocks",
+      "required": true
     },
     "content": {
       "type": "blocks"
@@ -45,7 +49,7 @@
     "cover": {
       "type": "media",
       "multiple": false,
-      "required": false,
+      "required": true,
       "allowedTypes": [
         "images",
         "files",
@@ -173,14 +177,16 @@
       "type": "decimal"
     },
     "duration_minutes": {
-      "type": "integer"
+      "type": "integer",
+      "required": true
     },
     "capacity": {
       "type": "integer",
       "default": 300
     },
     "start_datetime": {
-      "type": "datetime"
+      "type": "datetime",
+      "required": true
     },
     "registration_enabled": {
       "type": "boolean",

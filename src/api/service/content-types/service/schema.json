@@ -13,22 +13,25 @@
   "pluginOptions": {},
   "attributes": {
     "title": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "category": {
       "type": "enumeration",
       "enum": [
         "Inteligencia",
         "Negocios"
-      ]
+      ],
+      "required": true
     },
     "description": {
-      "type": "blocks"
+      "type": "blocks",
+      "required": true
     },
     "cover": {
       "type": "media",
       "multiple": false,
-      "required": false,
+      "required": true,
       "allowedTypes": [
         "images",
         "files",
@@ -37,7 +40,8 @@
       ]
     },
     "notificationEmail": {
-      "type": "email"
+      "type": "email",
+      "required": true
     },
     "price": {
       "type": "string"

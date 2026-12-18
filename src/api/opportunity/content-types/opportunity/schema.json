@@ -13,10 +13,12 @@
   "pluginOptions": {},
   "attributes": {
     "title": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "description": {
-      "type": "richtext"
+      "type": "richtext",
+      "required": true
     },
     "countries": {
       "type": "relation",
@@ -25,7 +27,8 @@
       "inversedBy": "opportunities"
     },
     "date_end": {
-      "type": "date"
+      "type": "date",
+      "required": true
     },
     "media": {
       "type": "media",
