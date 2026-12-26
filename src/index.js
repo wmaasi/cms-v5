@@ -13,6 +13,7 @@ const { sendDynamicTemplateEmail, blocksToHtml } = require('./extensions/notific
 const { resolveRecipientsByNotify } = require('./extensions/notifications/services/recipients');
 const { syncBeforePublish } = require('./lib/webinar-sync'); // [Zoom]
 const commissionAccess = require('./lib/commission-access');
+const publishValidation = require('./lib/publish-validation');
 
 console.log('🧪 index.js cargado');
 
@@ -357,6 +358,10 @@ module.exports = {
       strapi.firebaseAdmin = firebaseApp;
       strapi.log.info('✅ Firebase Admin inicializado correctamente');
     }
+
+    // 1.4) Validación al publicar (campos obligatorios y dependencias D1–D8).
+    //      Va antes de Zoom para no sincronizar un webinar que no se puede publicar.
+    strapi.documents.use(publishValidation.documentsMiddleware);
 
     // 1.5) [Zoom] Sincronización con Zoom antes de publicar webinars; correos después de publicar
     strapi.documents.use(async (context, next) => {

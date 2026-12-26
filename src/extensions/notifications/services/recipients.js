@@ -19,10 +19,10 @@ function uniqUsers(users) {
  * Los segmentos sector/commission/committee/user_tags se COMBINAN (OR): un usuario
  * que califique por cualquiera de ellos entra a la lista.
  *
- * entity_type, si está seleccionado, actúa como FILTRO adicional (AND) sobre esa
+ * entity_types, si tiene valores, actúa como FILTRO adicional (AND) sobre esa
  * lista ya combinada: solo se conservan los usuarios cuya entidad tenga uno de los
  * tipos seleccionados (ej. "Comisión = Cítricos" + "Entity Type = Asociado" envía
- * solo a los asociados de Cítricos, no a todos los de Cítricos).
+ * solo a los asociados de Cítricos). Si está vacío se notifica a todos los tipos.
  *
  * @param {string} uid - UID del content-type (api::doc.doc o api::tradeshow.tradeshow)
  * @param {string} documentId - documentId del documento (en v5 es string UUID, no número)
@@ -122,7 +122,7 @@ async function resolveRecipientsByNotify(uid, documentId) {
   // ======================================================
   // 5. FILTRAR POR ENTITY TYPE (AND, aplicado al final)
   // ======================================================
-  if (notifyKinds.includes('entity_type') && entityTypeNames.length > 0 && finalList.length > 0) {
+  if (entityTypeNames.length > 0 && finalList.length > 0) {
     const ids = finalList.map((u) => u.id);
     const allowedUsers = await strapi.documents('api::brain-user.brain-user').findMany({
       fields: ['id'],

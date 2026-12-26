@@ -13,8 +13,7 @@
         "sector",
         "commission",
         "committee",
-        "user_tags",
-        "entity_type"
+        "user_tags"
       ]
     }
   }
