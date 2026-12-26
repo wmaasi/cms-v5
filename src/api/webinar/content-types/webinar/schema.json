@@ -28,7 +28,17 @@
       "type": "string"
     },
     "signup_url": {
-      "type": "string"
+      "type": "string",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "provider"
+            },
+            "external"
+          ]
+        }
+      }
     },
     "event_date": {
       "type": "date"
@@ -174,7 +184,17 @@
       ]
     },
     "price": {
-      "type": "decimal"
+      "type": "decimal",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "access_type"
+            },
+            "paid"
+          ]
+        }
+      }
     },
     "duration_minutes": {
       "type": "integer",

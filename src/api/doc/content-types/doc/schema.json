@@ -23,8 +23,7 @@
       "type": "date"
     },
     "validUntil": {
-      "type": "date",
-      "required": true
+      "type": "date"
     },
     "authors": {
       "type": "relation",

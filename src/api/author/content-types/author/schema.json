@@ -47,10 +47,6 @@
     "bio": {
       "type": "text",
       "maxLength": 100
-    },
-    "show_on_site": {
-      "type": "boolean",
-      "default": false
     }
   }
 }
